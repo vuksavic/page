@@ -2,6 +2,7 @@ body {
     margin: 0;
     font-family: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
     color: #000;
+    background: #ccc;
 }
 
 .container {

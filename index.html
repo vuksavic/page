@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 <script>
 	// runs before first paint so a saved or system dark mode never flashes bright
 	try {
@@ -56,25 +56,6 @@
 	<!-- one link: the invisible hover brackets of two links pushed the comma apart ("belgrade , serbia") -->
 	<p><a href="https://en.wikipedia.org/wiki/Belgrade" target="_blank">belgrade, serbia</a></p>
 	<p><a href="https://24timezones.com/Belgrade/time" target="_blank"><span id="time"></span></a></p>
-
-	<footer>
-		<p id="quote"></p>
-	</footer>
-
-	<script>
-		// Load and display random quote
-		fetch('quotes.json')
-			.then(response => response.json())
-			.then(data => {
-				const quotes = data.quotes;
-				const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
-				document.getElementById('quote').textContent = randomQuote;
-			})
-			.catch(error => {
-				console.error('Error loading quotes:', error);
-				document.getElementById('quote').textContent = '';
-			});
-	</script>
 
 	<script>
 		const formatter = new Intl.DateTimeFormat([], {

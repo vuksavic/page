@@ -4,7 +4,7 @@ import { cpSync, existsSync, rmSync } from 'node:fs'
 
 const files = [
   'index.html', 'toybox.html', '403.html', '404.html',
-  'styles.css', 'quotes.json', 'cv.pdf', 'assets', 'toybox'
+  'styles.css', 'cv.pdf', 'assets', 'toybox'
 ]
 const skip = /node_modules|package(-lock)?\.json$|vite\.config\.js$|README\.md$/
 
