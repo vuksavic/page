@@ -1,5 +1,5 @@
 body {
-    font-family: monospace;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
     margin: 0;
     color: #000;
     background-color: #ccc;
@@ -7,12 +7,13 @@ body {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    height: 100vh;
-    overflow: hidden;
+    min-height: 100vh;
+    padding: 20px;
+    box-sizing: border-box;
     transition: background-color 0.3s, color 0.3s;
 }
 
-body.dark {
+.dark body {
     color: #fff;
     background-color: #222;
 }
@@ -42,16 +43,22 @@ a:hover {
   color: inherit;
 }
 
-a:hover::before,
-a:hover::after {
+a:is(:hover, :focus-visible)::before,
+a:is(:hover, :focus-visible)::after {
   opacity: 1;
+}
+
+/* touch screens never hover: keep the brackets on so links read as tappable */
+@media (hover: none) {
+  a::before,
+  a::after {
+    opacity: 1;
+  }
 }
 
 h1 {
     font-size: 16px;
-    font-style: italic;
     font-weight: bold;
-    text-decoration: underline;
     margin: 0.5em 0;
 }
 
@@ -65,11 +72,16 @@ p {
     justify-content: center;
     align-items: center;
     width: 140px;
-    height: 10px;
+    height: 1lh;
     cursor: pointer;
     user-select: none;
     position: relative;
+    font: inherit;
     font-size: 14px;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
 }
 
 .mode-toggle span {
@@ -81,7 +93,7 @@ p {
     opacity: 1;
 }
 
-.mode-toggle:hover .default {
+.mode-toggle:is(:hover, :focus-visible) .default {
     opacity: 0;
 }
 
@@ -89,8 +101,18 @@ p {
     opacity: 0;
 }
 
-.mode-toggle:hover .hover {
+.mode-toggle:is(:hover, :focus-visible) .hover {
     opacity: 1;
+}
+
+@media (hover: none) {
+    .mode-toggle .default {
+        opacity: 0;
+    }
+
+    .mode-toggle .hover {
+        opacity: 1;
+    }
 }
 
 canvas {
@@ -108,8 +130,81 @@ footer {
 }
 
 #toys {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-around;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-rows: masonry;
+    gap: 16px;
+    padding: 40px;
+    width: 100%;
+    box-sizing: border-box;
+    max-width: 1200px;
+    margin: 2em auto;
+}
+
+#toys figure {
+    margin: 0;
+}
+
+.toy-item {
+    display: block;
+    width: 100%;
+    border: 1px solid;
+}
+
+#toys figcaption {
+    font-size: 12px;
+    margin-top: 0.4em;
+}
+
+.toy-small {
+    height: 250px;
+}
+
+.toy-medium {
+    height: 400px;
+}
+
+.toy-large {
+    height: 500px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    #toys {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 12px;
+        padding: 30px;
+    }
+
+    .toy-small {
+        height: 220px;
+    }
+
+    .toy-medium {
+        height: 350px;
+    }
+
+    .toy-large {
+        height: 450px;
+    }
+}
+
+@media (max-width: 480px) {
+    #toys {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 20px;
+    }
+
+    .toy-small {
+        height: 200px;
+    }
+
+    .toy-medium {
+        height: 300px;
+    }
+
+    .toy-large {
+        height: 400px;
+    }
 }
