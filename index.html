@@ -3,6 +3,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="styles.css">
+<script>
+	// runs before first paint so a saved or system dark mode never flashes bright
+	try {
+		const saved = localStorage.getItem('mode');
+		if (saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+			document.documentElement.classList.add('dark');
+		}
+	} catch (e) {}
+</script>
 
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=47rbYXp8Mq">
 <link rel="icon" type="image/png" href="assets/favicon-32x32.png?v=47rbYXp8Mq" sizes="32x32">
@@ -13,11 +22,14 @@
 <link rel="shortcut icon" href="assets/favicon.ico?v=47rbYXp8Mq">
 <meta name="msapplication-TileColor" content="#ffffff">
 <meta name="msapplication-TileImage" content="assets/mstile-144x144.png?v=47rbYXp8Mq">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#cccccc">
 
 <title>vuk savić</title>
+<meta name="description" content="vuk savić's personal website: resume, toybox and links.">
+<meta property="og:title" content="vuk savić">
+<meta property="og:description" content="vuk savić's personal website: resume, toybox and links.">
 
-<body class="bright">
+<body>
 	<script type="importmap">
 		{
 			"imports": {
@@ -27,38 +39,26 @@
 		}
 	</script>
 
-	<script async>
-		let options = {
-			timeZone: 'Europe/Belgrade',
-			timeStyle: 'long',
-			hour12: false,
-		},
-		formatter = new Intl.DateTimeFormat([], options);
-
-		setInterval(() => {
-			document.querySelector("#time").innerText = formatter.format(new Date());
-		}, 1000);
-	</script>
-
 	<h1>vuk savić's personal website</h1>
 	<p><a href="cv.pdf" target="_blank">resume</a> <a href="/toybox.html">toybox</a></p>
 	<p><a href="https://github.com/vuksavic/" target="_blank">programming</a> <a
 			href="https://linkedin.com/in/savicvuk" target="_blank">linkedin</a> <a
-			href="https://balkan.fedive.rs/@vuk" target="_blank">fediverse</a></p>
+			href="https://balkan.fedive.rs/@vuk" target="_blank" rel="me">fediverse</a></p>
 	<p><a href="https://instagram.com/vucejebote/" target="_blank">instagram</a> <a
-			href="https://open.spotify.com/user/ham2ackis5u93u5gzuqq8cj3q?si=Q_pETEmISDSN4mo90h5fTg/" target="_blank">spotify</a> <a 
+			href="https://open.spotify.com/user/ham2ackis5u93u5gzuqq8cj3q?si=Q_pETEmISDSN4mo90h5fTg/" target="_blank">spotify</a> <a
 			href="https://letterboxd.com/vuksavic/" target="_blank">letterboxd</a></p>
-	
-	<p><div class="mode-toggle" onclick="toggleMode()">
-		<span class="default">[ ]</span>
+
+	<p><button type="button" class="mode-toggle" onclick="toggleMode()">
+		<span class="default" aria-hidden="true">[ ]</span>
 		<span class="hover">[ dark mode ]</span>
-	</div></p>
-	<p><a href="mailto:vuk@posteo.net">vuk at posteo dot net</a></em></p>
-	<p><a style="text-decoration: none;" href="https://en.wikipedia.org/wiki/Belgrade" target="_blank">belgrade</a>,<a style="text-decoration: none;" href="https://en.wikipedia.org/wiki/Serbia" target="_blank">serbia</a></p>
-	<p><a style="text-decoration: none;" href="https://24timezones.com/Belgrade/time" target="_blank"><span id="time">00:00:00</span></a></p>
+	</button></p>
+	<p><a href="mailto:vuk@posteo.net">vuk at posteo dot net</a></p>
+	<!-- one link: the invisible hover brackets of two links pushed the comma apart ("belgrade , serbia") -->
+	<p><a href="https://en.wikipedia.org/wiki/Belgrade" target="_blank">belgrade, serbia</a></p>
+	<p><a href="https://24timezones.com/Belgrade/time" target="_blank"><span id="time"></span></a></p>
 
 	<footer>
-		<p id="quote">Loading quote...</p>
+		<p id="quote"></p>
 	</footer>
 
 	<script>
@@ -77,25 +77,33 @@
 	</script>
 
 	<script>
+		const formatter = new Intl.DateTimeFormat([], {
+			timeZone: 'Europe/Belgrade',
+			timeStyle: 'long',
+			hour12: false,
+		});
+		const tick = () => document.getElementById('time').textContent = formatter.format(new Date());
+		tick();
+		setInterval(tick, 1000);
+
 		let material;
-		let matColor = 0xffffff;
+		const isDark = () => document.documentElement.classList.contains('dark');
+		const cubeColor = () => isDark() ? 0x777777 : 0xffffff;
+
+		function applyMode() {
+			const dark = isDark();
+			document.querySelector('.mode-toggle .hover').textContent = dark ? '[ bright mode ]' : '[ dark mode ]';
+			document.querySelector('meta[name="theme-color"]').content = dark ? '#222222' : '#cccccc';
+			if (material) material.color.setHex(cubeColor());
+		}
 
 		function toggleMode() {
-			const body = document.body;
-			const hoverText = document.querySelector('.mode-toggle .hover');
-
-			if (body.classList.contains('bright')) {
-				body.classList.replace('bright', 'dark');
-				matColor = 0x777777;
-				hoverText.textContent = '[ bright mode ]';
-			} else {
-				body.classList.replace('dark', 'bright');
-				matColor = 0xffffff;
-				hoverText.textContent = '[ dark mode ]';
-			}
-
-			if (material) material.color.setHex(matColor);
+			const dark = document.documentElement.classList.toggle('dark');
+			try { localStorage.setItem('mode', dark ? 'dark' : 'bright'); } catch (e) {}
+			applyMode();
 		}
+
+		applyMode();
 	</script>
 
 	<script type="module">
@@ -111,7 +119,7 @@
 
 		document.body.appendChild(renderer.domElement);
 
-		material = new THREE.MeshPhongMaterial({ color: matColor });
+		material = new THREE.MeshPhongMaterial({ color: cubeColor() });
 		const geometry = new THREE.BoxGeometry(1, 1, 1);
 		const cube = new THREE.Mesh(geometry, material);
 
@@ -120,6 +128,8 @@
 
 		scene.add(cube);
 		scene.add(light);
+		// lifts the side faces so text passing over them stays readable
+		scene.add(new THREE.AmbientLight(0xffffff, 0.6));
 
 		camera.position.z = 5;
 
@@ -129,9 +139,14 @@
 			renderer.setSize(window.innerWidth, window.innerHeight);
 		};
 
+		const still = matchMedia('(prefers-reduced-motion: reduce)');
+
 		function animate() {
-			cube.rotation.x += 0.002;
-			cube.rotation.y += 0.002;
+			// ponytail: reduced motion keeps rendering a still cube every frame; render on demand if GPU use matters
+			if (!still.matches) {
+				cube.rotation.x += 0.002;
+				cube.rotation.y += 0.002;
+			}
 			renderer.render(scene, camera);
 		}
 	</script>
