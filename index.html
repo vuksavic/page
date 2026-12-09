@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 <script src="/mode.js"></script>
 
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=47rbYXp8Mq">
@@ -20,32 +20,58 @@
 <meta name="description" content="vuk savić's personal website: resume, toybox and links.">
 
 <body>
-	<script type="importmap">
-		{
-			"imports": {
-				"three": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.js",
-				"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"
-			}
-		}
-	</script>
+	<main class="scene">
+		<div class="cube">
+			<section class="face" id="home" data-side="front">
+				<div>
+					<h1>vuk savić's personal website</h1>
+					<p><a href="cv.pdf" target="_blank">resume</a> <a href="#toybox">toybox</a></p>
+					<p><a href="#elsewhere">elsewhere</a> <a href="#contact">contact</a></p>
+					<p><button type="button" class="mode-toggle" onclick="toggleMode()">
+						<span class="default" aria-hidden="true">[ ]</span>
+						<span class="hover">[ dark mode ]</span>
+					</button></p>
+				</div>
+			</section>
 
-	<h1>vuk savić's personal website</h1>
-	<p><a href="cv.pdf" target="_blank">resume</a> <a href="/toybox.html">toybox</a></p>
-	<p><a href="https://github.com/vuksavic/" target="_blank">programming</a> <a
-			href="https://linkedin.com/in/savicvuk" target="_blank">linkedin</a> <a
-			href="https://balkan.fedive.rs/@vuk" target="_blank" rel="me">fediverse</a></p>
-	<p><a href="https://instagram.com/vucejebote/" target="_blank">instagram</a> <a
-			href="https://open.spotify.com/user/ham2ackis5u93u5gzuqq8cj3q?si=Q_pETEmISDSN4mo90h5fTg/" target="_blank">spotify</a> <a
-			href="https://letterboxd.com/vuksavic/" target="_blank">letterboxd</a></p>
+			<section class="face" id="elsewhere" data-side="right">
+				<div>
+					<h2>elsewhere</h2>
+					<p><a href="https://github.com/vuksavic/" target="_blank">programming</a> <a
+							href="https://linkedin.com/in/savicvuk" target="_blank">linkedin</a> <a
+							href="https://balkan.fedive.rs/@vuk" target="_blank" rel="me">fediverse</a></p>
+					<p><a href="https://instagram.com/vucejebote/" target="_blank">instagram</a> <a
+							href="https://open.spotify.com/user/ham2ackis5u93u5gzuqq8cj3q?si=Q_pETEmISDSN4mo90h5fTg/" target="_blank">spotify</a> <a
+							href="https://letterboxd.com/vuksavic/" target="_blank">letterboxd</a></p>
+					<p><a href="#">back</a></p>
+				</div>
+			</section>
 
-	<p><button type="button" class="mode-toggle" onclick="toggleMode()">
-		<span class="default" aria-hidden="true">[ ]</span>
-		<span class="hover">[ dark mode ]</span>
-	</button></p>
-	<p><a href="mailto:vuk@posteo.net">vuk at posteo dot net</a></p>
-	<!-- one link: the invisible hover brackets of two links pushed the comma apart ("belgrade , serbia") -->
-	<p><a href="https://en.wikipedia.org/wiki/Belgrade" target="_blank">belgrade, serbia</a></p>
-	<p><a href="https://24timezones.com/Belgrade/time" target="_blank"><span id="time"></span></a></p>
+			<section class="face" id="toybox" data-side="left">
+				<div>
+					<h2>toybox</h2>
+					<p><a href="/toybox/basketball-score/index.html">basketball score</a></p>
+					<p><a href="/toybox/blackjack/index.html">blackjack</a></p>
+					<p><a href="/toybox/airhockey/index.html">air hockey</a></p>
+					<p><a href="/toybox.html">all toys on one page</a></p>
+					<p><a href="#">back</a></p>
+				</div>
+			</section>
+
+			<section class="face" id="contact" data-side="top">
+				<div>
+					<h2>contact</h2>
+					<p><a href="mailto:vuk@posteo.net">vuk at posteo dot net</a></p>
+					<p><a href="https://en.wikipedia.org/wiki/Belgrade" target="_blank">belgrade, serbia</a></p>
+					<p><a href="https://24timezones.com/Belgrade/time" target="_blank"><span id="time"></span></a></p>
+					<p><a href="#">back</a></p>
+				</div>
+			</section>
+
+			<div class="face" data-side="back"></div>
+			<div class="face" data-side="bottom"></div>
+		</div>
+	</main>
 
 	<script>
 		const formatter = new Intl.DateTimeFormat([], {
@@ -57,15 +83,10 @@
 		tick();
 		setInterval(tick, 1000);
 
-		let material;
-		const isDark = () => document.documentElement.classList.contains('dark');
-		const cubeColor = () => isDark() ? 0x777777 : 0xffffff;
-
 		function applyMode() {
-			const dark = isDark();
+			const dark = document.documentElement.classList.contains('dark');
 			document.querySelector('.mode-toggle .hover').textContent = dark ? '[ bright mode ]' : '[ dark mode ]';
 			document.querySelector('meta[name="theme-color"]').content = dark ? '#222222' : '#cccccc';
-			if (material) material.color.setHex(cubeColor());
 		}
 
 		function toggleMode() {
@@ -75,51 +96,26 @@
 		}
 
 		applyMode();
-	</script>
 
-	<script type="module">
-		import * as THREE from 'three';
+		// Shade each face by how directly it points at a light above and right of the viewer.
+		// Runs only while the cube is moving; without it every face is evenly lit.
+		const cube = document.querySelector('.cube');
+		const toLight = [0.22, -0.4, 0.89];
+		const normals = { front: [0, 0, 1], back: [0, 0, -1], right: [1, 0, 0], left: [-1, 0, 0], top: [0, -1, 0], bottom: [0, 1, 0] };
 
-		const scene = new THREE.Scene();
-		const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 1000);
-
-		const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-		renderer.setPixelRatio(window.devicePixelRatio);
-		renderer.setSize(window.innerWidth, window.innerHeight);
-		renderer.setAnimationLoop(animate);
-
-		document.body.appendChild(renderer.domElement);
-
-		material = new THREE.MeshPhongMaterial({ color: cubeColor() });
-		const geometry = new THREE.BoxGeometry(1, 1, 1);
-		const cube = new THREE.Mesh(geometry, material);
-
-		const light = new THREE.DirectionalLight(0xffffff, 1);
-		light.position.set(-1, 2, 8);
-
-		scene.add(cube);
-		scene.add(light);
-		// lifts the side faces so text passing over them stays readable
-		scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-
-		camera.position.z = 5;
-
-		window.onresize = function () {
-			camera.aspect = window.innerWidth / window.innerHeight;
-			camera.updateProjectionMatrix();
-			renderer.setSize(window.innerWidth, window.innerHeight);
-		};
-
-		const still = matchMedia('(prefers-reduced-motion: reduce)');
-
-		function animate() {
-			// ponytail: reduced motion keeps rendering a still cube every frame; render on demand if GPU use matters
-			if (!still.matches) {
-				cube.rotation.x += 0.002;
-				cube.rotation.y += 0.002;
+		function light() {
+			const m = new DOMMatrix(getComputedStyle(cube).transform);
+			for (const face of cube.children) {
+				const [x, y, z] = normals[face.dataset.side];
+				const n = m.transformPoint(new DOMPoint(x, y, z, 0));
+				const d = Math.max(0, n.x * toLight[0] + n.y * toLight[1] + n.z * toLight[2]);
+				face.style.setProperty('--d', d.toFixed(3));
 			}
-			renderer.render(scene, camera);
+			if (cube.getAnimations().length) requestAnimationFrame(light);
 		}
+
+		light();
+		addEventListener('hashchange', () => requestAnimationFrame(light));
 	</script>
 </body>
 

@@ -48,7 +48,8 @@ a:is(:hover, :focus-visible)::after {
   opacity: 1;
 }
 
-h1 {
+h1,
+h2 {
     font-size: 16px;
     font-weight: bold;
     margin: 0.5em 0;
@@ -60,7 +61,8 @@ p {
 }
 
 .mode-toggle {
-    display: flex;
+    display: inline-flex;
+    vertical-align: top;
     justify-content: center;
     align-items: center;
     width: 140px;
@@ -109,13 +111,118 @@ p {
     }
 }
 
-canvas {
+/* the home page is one cube: each face is a section, the url hash picks which face turns to you */
+.scene {
+    --s: min(86vmin, 26rem);
+    --turn: 0.8s;
+    --face-l: 96%;
+    --ambient: 0.35;
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    perspective: calc(var(--s) * 4);
+    /* not a scroll container, so jumping to #contact etc. never scrolls the page */
+    overflow: clip;
+}
+
+.dark .scene {
+    --face-l: 44%;
+    /* more ambient light in the dark, or the shaded sides vanish into the #222 page */
+    --ambient: 0.5;
+}
+
+.cube {
+    --tx: -12deg;
+    --ty: 16deg;
+    position: relative;
+    width: var(--s);
+    height: var(--s);
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--s) / -2)) rotateX(var(--tx)) rotateY(var(--ty)) rotateX(var(--fx, 0deg)) rotateY(var(--fy, 0deg));
+    transition: transform var(--turn) cubic-bezier(0.3, 0.7, 0.2, 1);
+    animation: settle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+body:has(#elsewhere:target) .cube {
+    --fy: -90deg;
+}
+
+body:has(#toybox:target) .cube {
+    --fy: 90deg;
+}
+
+body:has(#contact:target) .cube {
+    --fx: -90deg;
+}
+
+/* the old site's cube spun forever; this one tumbles once and lands */
+@keyframes settle {
+    from {
+        transform: translateZ(calc(var(--s) / -2)) rotateX(var(--tx)) rotateY(var(--ty)) rotateX(-140deg) rotateY(-220deg);
+    }
+}
+
+.face {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    text-align: center;
+    /* --d is how directly the face points at the light, set by the script on the page */
+    background: hsl(0 0% calc(var(--face-l) * (var(--ambient) + (1 - var(--ambient)) * var(--d, 1))));
+    border: 1px solid rgb(0 0 0 / 0.2);
+    backface-visibility: hidden;
+}
+
+[data-side="front"] {
+    transform: translateZ(calc(var(--s) / 2));
+}
+
+[data-side="back"] {
+    transform: rotateY(180deg) translateZ(calc(var(--s) / 2));
+}
+
+[data-side="right"] {
+    transform: rotateY(90deg) translateZ(calc(var(--s) / 2));
+}
+
+[data-side="left"] {
+    transform: rotateY(-90deg) translateZ(calc(var(--s) / 2));
+}
+
+[data-side="top"] {
+    transform: rotateX(90deg) translateZ(calc(var(--s) / 2));
+}
+
+[data-side="bottom"] {
+    transform: rotateX(-90deg) translateZ(calc(var(--s) / 2));
+}
+
+/* only the face turned toward you shows its text and takes focus; the old one hides once the turn ends */
+.face > div {
+    visibility: hidden;
+    transition: visibility 0s var(--turn);
+}
+
+.face:target > div,
+body:not(:has(.face:target)) #home > div {
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cube {
+        animation: none;
+        transition: none;
+    }
+
+    .face > div {
+        transition: none;
+    }
 }
 
 #toys {
