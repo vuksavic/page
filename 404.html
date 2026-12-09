@@ -4,15 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/styles.css?v=2">
-    <script>
-        // same as index.html: apply saved or system dark mode before first paint
-        try {
-            const saved = localStorage.getItem('mode');
-            if (saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
-                document.documentElement.classList.add('dark');
-            }
-        } catch (e) {}
-    </script>
+    <script src="/mode.js"></script>
     <title>not found</title>
 </head>
 <body>
