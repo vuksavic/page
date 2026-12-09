@@ -156,6 +156,10 @@ p {
     --fx: -90deg;
 }
 
+#about:target ~ .scene .cube {
+    --fy: 180deg;
+}
+
 /* the old site's cube spun forever; this one tumbles once and lands */
 @keyframes settle {
     from {
@@ -212,7 +216,8 @@ p {
 [data-side="front"] > div,
 #elsewhere:target ~ .scene [data-side="right"] > div,
 #toybox:target ~ .scene [data-side="left"] > div,
-#contact:target ~ .scene [data-side="top"] > div {
+#contact:target ~ .scene [data-side="top"] > div,
+#about:target ~ .scene [data-side="back"] > div {
     visibility: visible;
     transition-delay: 0s;
 }
@@ -220,6 +225,15 @@ p {
 :target ~ .scene [data-side="front"] > div {
     visibility: hidden;
     transition-delay: var(--turn);
+}
+
+.photo {
+    display: block;
+    height: calc(var(--s) * 0.55);
+    margin: 0 auto 0.6em;
+    touch-action: none;
+    /* printed on the cube, so it darkens with the face it sits on */
+    filter: brightness(calc(var(--ambient) + (1 - var(--ambient)) * var(--d, 1)));
 }
 
 @media (prefers-reduced-motion: reduce) {
