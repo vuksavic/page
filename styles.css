@@ -66,6 +66,7 @@ p {
     justify-content: center;
     align-items: center;
     width: 140px;
+    height: 1.2em; /* fallback where the lh unit is missing (Safari < 16.4, Chrome < 109) */
     height: 1lh;
     cursor: pointer;
     user-select: none;
@@ -122,8 +123,6 @@ p {
     display: grid;
     place-items: center;
     perspective: calc(var(--s) * 4);
-    /* not a scroll container, so jumping to #contact etc. never scrolls the page */
-    overflow: clip;
 }
 
 .dark .scene {
@@ -144,15 +143,16 @@ p {
     animation: settle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-body:has(#elsewhere:target) .cube {
+/* the targets are empty spans placed before .scene, so plain sibling selectors work in every browser (no :has()) */
+#elsewhere:target ~ .scene .cube {
     --fy: -90deg;
 }
 
-body:has(#toybox:target) .cube {
+#toybox:target ~ .scene .cube {
     --fy: 90deg;
 }
 
-body:has(#contact:target) .cube {
+#contact:target ~ .scene .cube {
     --fx: -90deg;
 }
 
@@ -175,6 +175,7 @@ body:has(#contact:target) .cube {
     /* --d is how directly the face points at the light, set by the script on the page */
     background: hsl(0 0% calc(var(--face-l) * (var(--ambient) + (1 - var(--ambient)) * var(--d, 1))));
     border: 1px solid rgb(0 0 0 / 0.2);
+    -webkit-backface-visibility: hidden; /* Safari < 15.4 */
     backface-visibility: hidden;
 }
 
@@ -208,10 +209,17 @@ body:has(#contact:target) .cube {
     transition: visibility 0s var(--turn);
 }
 
-.face:target > div,
-body:not(:has(.face:target)) #home > div {
+[data-side="front"] > div,
+#elsewhere:target ~ .scene [data-side="right"] > div,
+#toybox:target ~ .scene [data-side="left"] > div,
+#contact:target ~ .scene [data-side="top"] > div {
     visibility: visible;
     transition-delay: 0s;
+}
+
+:target ~ .scene [data-side="front"] > div {
+    visibility: hidden;
+    transition-delay: var(--turn);
 }
 
 @media (prefers-reduced-motion: reduce) {
