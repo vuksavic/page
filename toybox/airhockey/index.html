@@ -194,8 +194,7 @@
                     resetGame(true);
                 });
                 
-                canvas.addEventListener('mousemove', movePlayerPaddle);
-                canvas.addEventListener('touchmove', movePlayerPaddle, { passive: false });
+                canvas.addEventListener('pointermove', movePlayerPaddle);
 
                 resizeCanvas();
                 gameLoop();
@@ -276,17 +275,9 @@
             }
 
             function movePlayerPaddle(e) {
-                e.preventDefault();
                 const rect = canvas.getBoundingClientRect();
-                let mouseX, mouseY;
-                
-                if (e.type === 'touchmove') {
-                    mouseX = e.touches[0].clientX - rect.left;
-                    mouseY = e.touches[0].clientY - rect.top;
-                } else {
-                    mouseX = e.clientX - rect.left;
-                    mouseY = e.clientY - rect.top;
-                }
+                const mouseX = e.clientX - rect.left;
+                const mouseY = e.clientY - rect.top;
 
                 player1.x = Math.max(player1.radius, Math.min(mouseX, canvas.width / 2 - player1.radius));
                 player1.y = Math.max(player1.radius, Math.min(mouseY, canvas.height - player1.radius));
