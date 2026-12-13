@@ -31,16 +31,10 @@ a::after {
 
 a::before {
   content: "[";
-  
 }
 
 a::after {
   content: "]";
-  
-}
-
-a:hover {
-  color: inherit;
 }
 
 a:is(:hover, :focus-visible)::before,
