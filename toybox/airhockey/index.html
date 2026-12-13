@@ -147,8 +147,6 @@
             const winnerText = document.getElementById('winnerText');
             const playAgainButton = document.getElementById('playAgainButton');
 
-            const PADDLE_RADIUS = 25;
-            const PUCK_RADIUS = 15;
             const FRICTION = 0.995;
             const WINNING_SCORE = 10; 
             const CPU_SPEED = 5; // max cpu paddle speed
@@ -160,19 +158,16 @@
             let puck = {
                 x: 0, y: 0,
                 dx: 0, dy: 0,
-                radius: PUCK_RADIUS,
                 color: '#ffffff'
             };
 
             let player1 = {
                 x: 0, y: 0,
-                radius: PADDLE_RADIUS,
                 color: '#ef4444'
             };
 
             let player2 = {
                 x: 0, y: 0,
-                radius: PADDLE_RADIUS,
                 color: '#3b82f6'
             };
 
