@@ -83,15 +83,8 @@ p {
     transition: opacity 0.3s;
 }
 
-.mode-toggle span.default {
-    opacity: 1;
-}
-
+.mode-toggle .hover,
 .mode-toggle:is(:hover, :focus-visible) .default {
-    opacity: 0;
-}
-
-.mode-toggle span.hover {
     opacity: 0;
 }
 
