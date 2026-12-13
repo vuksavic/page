@@ -305,12 +305,12 @@
         function handlePaddleCollision(paddle) {
             const dx = puck.x - paddle.x;
             const dy = puck.y - paddle.y;
-            const distance = Math.sqrt(dx * dx + dy * dy);
+            const distance = Math.hypot(dx, dy);
             const minDistance = puck.radius + paddle.radius;
 
             if (distance < minDistance) {
                 const angle = Math.atan2(dy, dx);
-                const speed = Math.sqrt(puck.dx * puck.dx + puck.dy * puck.dy);
+                const speed = Math.hypot(puck.dx, puck.dy);
                 
                 const hitSpeed = speed + 2; 
 
@@ -358,15 +358,11 @@
         }
 
         function checkWinner() {
-            if (player1Score >= WINNING_SCORE) {
-                winnerText.textContent = 'Player 1 Wins!';
-                winnerModal.classList.remove('hidden');
-                gameRunning = false;
-            } else if (player2Score >= WINNING_SCORE) {
-                winnerText.textContent = 'CPU Wins!';
-                winnerModal.classList.remove('hidden');
-                gameRunning = false;
-            }
+            const winner = player1Score >= WINNING_SCORE ? 'Player 1' : player2Score >= WINNING_SCORE ? 'CPU' : '';
+            if (!winner) return;
+            winnerText.textContent = winner + ' Wins!';
+            winnerModal.classList.remove('hidden');
+            gameRunning = false;
         }
 
         function gameLoop() {
