@@ -191,7 +191,7 @@
                 resetButton.addEventListener('click', resetGame);
                 playAgainButton.addEventListener('click', () => {
                     winnerModal.classList.add('hidden');
-                    resetGame(true);
+                    resetGame();
                 });
                 
                 canvas.addEventListener('pointermove', movePlayerPaddle);
@@ -214,11 +214,9 @@
                 gameRunning = true;
             }
 
-            function resetGame(fullReset = true) {
-                if (fullReset) {
-                    player1Score = 0;
-                    player2Score = 0;
-                }
+            function resetGame() {
+                player1Score = 0;
+                player2Score = 0;
                 updateScore();
                 resetPositions();
             }
