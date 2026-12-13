@@ -235,10 +235,10 @@ p {
 
 #toys {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
     grid-template-rows: masonry;
     gap: 16px;
-    padding: 40px;
+    padding: clamp(20px, 4vw, 40px);
     width: 100%;
     box-sizing: border-box;
     max-width: 1200px;
@@ -270,45 +270,4 @@ p {
 
 .toy-large {
     height: 500px;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    #toys {
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 12px;
-        padding: 30px;
-    }
-
-    .toy-small {
-        height: 220px;
-    }
-
-    .toy-medium {
-        height: 350px;
-    }
-
-    .toy-large {
-        height: 450px;
-    }
-}
-
-@media (max-width: 480px) {
-    #toys {
-        grid-template-columns: 1fr;
-        gap: 12px;
-        padding: 20px;
-    }
-
-    .toy-small {
-        height: 200px;
-    }
-
-    .toy-medium {
-        height: 300px;
-    }
-
-    .toy-large {
-        height: 400px;
-    }
 }
