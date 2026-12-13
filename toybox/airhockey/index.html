@@ -291,18 +291,10 @@
                 // Move towards targetY, but not faster than CPU_SPEED
                 player2.y += Math.sign(dy) * Math.min(Math.abs(dy), CPU_SPEED);
 
-                // Basic defensive x-positioning
-                if (puck.x > canvas.width / 2 && puck.dx > 0) {
-                     // Move towards puck if it's coming
-                    const targetX = puck.x;
-                    const dx = targetX - player2.x;
-                    player2.x += Math.sign(dx) * Math.min(Math.abs(dx), CPU_SPEED / 2);
-                } else {
-                    // Return to default position
-                    const targetX = (canvas.width / 4) * 3;
-                    const dx = targetX - player2.x;
-                    player2.x += Math.sign(dx) * Math.min(Math.abs(dx), CPU_SPEED / 2);
-                }
+                // Basic defensive x-positioning: chase the puck if it's coming, else return to default position
+                const targetX = puck.x > canvas.width / 2 && puck.dx > 0 ? puck.x : (canvas.width / 4) * 3;
+                const dx = targetX - player2.x;
+                player2.x += Math.sign(dx) * Math.min(Math.abs(dx), CPU_SPEED / 2);
 
                 // keep cpu paddle on its side
                 player2.x = Math.max(canvas.width / 2 + player2.radius, Math.min(player2.x, canvas.width - player2.radius));
