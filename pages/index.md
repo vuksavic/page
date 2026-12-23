@@ -2,7 +2,7 @@
 
 everything on [the cube](/#cube), with room to say more.
 
-- [cv](/cv.html), or [as a pdf](/cv.pdf)
-- [toys](/toys.html)
-- [elsewhere](/elsewhere.html)
-- [contact](/contact.html)
+- [cv](cv.md), or [as a pdf](/cv.pdf)
+- [toys](toys.md)
+- [elsewhere](elsewhere.md)
+- [contact](contact.md)

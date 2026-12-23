@@ -61,6 +61,59 @@ test('without posts there is no posts page and no link to one', t => {
   assert.doesNotMatch(site.read('index.html') + site.read('sitemap.html'), /posts\.html/)
 })
 
+test('folders nest, and the sidebar opens only the one you are in', t => {
+  const site = build(t, {
+    'pages/docs/index.md': '# all docs',
+    'pages/docs/quick-setup/on_linux.md': '# linux',
+    'pages/one.md': '# one'
+  })
+  assert.equal(site.status, 0, site.stderr)
+  assert.match(site.read('docs.html'), /<h1>all docs<\/h1>/)
+  const deep = site.read('docs/quick-setup/on_linux.html')
+  assert.match(deep, /href="\/docs\.html" class="thisPage">&raquo;<i> docs\/</)
+  assert.match(deep, /href="\/docs\/quick-setup\.html" class="thisPage">&raquo;<i> quick setup\/</)
+  assert.match(deep, /href="\/docs\/quick-setup\/on_linux\.html" class="thisPage" aria-current="page">&raquo;<i> on linux</)
+  assert.match(site.read('one.html'), /&rsaquo; docs\/</)
+  assert.doesNotMatch(site.read('one.html'), /quick-setup/)
+})
+
+test('a folder without a page of its own lists its pages, folders and files', t => {
+  const site = build(t, {
+    'pages/download/notes.md': '# release notes',
+    'pages/download/old/a.md': '# a',
+    'pages/download/tool-1.0.tgz': 'binary'
+  })
+  assert.equal(site.status, 0, site.stderr)
+  const html = site.read('download.html')
+  assert.match(html, /<h1>\/ download<\/h1>/)
+  assert.match(html, /<a href="\/download\/notes\.html">release notes<\/a>/)
+  assert.match(html, /<a href="\/download\/old\.html">old\/<\/a>/)
+  assert.match(html, /<a href="\/download\/tool-1\.0\.tgz">tool-1\.0\.tgz<\/a>/)
+  assert.equal(site.read('download/tool-1.0.tgz'), 'binary')
+})
+
+test('links between source files point at the built pages', t => {
+  const site = build(t, {
+    'pages/cv.md': '# cv',
+    'pages/posts/2026-01-02-a.md': '# a',
+    'pages/docs/pic.png': 'png',
+    'pages/docs/raw.html': '<h1>raw</h1><a class="x" href="../cv.md">cv</a>',
+    'pages/docs/index.md': [
+      '# docs', '[up](../cv.md)', '[part](../cv.md#work)', '[post](../posts/2026-01-02-a.md)', '[root](/cv.md)',
+      '[folder](../posts/)', '[beside](raw.html)', '[home](../index.md)', '![pic](pic.png)',
+      '[out](https://example.com/x.md)', '[site](/toybox.html)', '`<a href="../cv.md">`'
+    ].join('\n\n')
+  })
+  assert.equal(site.status, 0, site.stderr)
+  const html = site.read('docs.html')
+  for (const link of [
+    'href="/cv.html">up', 'href="/cv.html#work">part', 'href="/posts/a.html">post', 'href="/cv.html">root',
+    'href="/posts.html">folder', 'href="/docs/raw.html">beside', 'href="/#unfold">home', 'src="/docs/pic.png"',
+    'href="https://example.com/x.md">out', 'href="/toybox.html">site', '&lt;a href=&quot;../cv.md&quot;&gt;'
+  ]) assert.ok(html.includes(link), link)
+  assert.match(site.read('docs/raw.html'), /href="\/cv\.html">cv/)
+})
+
 test('the site map links every page', t => {
   const map = build(t, { 'pages/one.md': '# one', 'pages/posts/2026-01-02-a.md': '# a' }).read('sitemap.html')
   for (const href of ['/one.html', '/posts.html', '/posts/a.html']) assert.ok(map.includes(`href="${href}"`), href)
@@ -74,7 +127,9 @@ test('replacement patterns in the home page stay literal', t => {
 
 for (const [name, files, message] of [
   ['a page without an h1', { 'pages/bad.md': 'no heading' }, /pages\/bad\.md/],
-  ['a post without a date', { 'pages/posts/bad.md': '# x' }, /pages\/posts\/bad\.md/],
+  ['a link to a missing page', { 'pages/docs/a.md': '# a\n\n[x](gone.md)' }, /pages\/docs\/a\.md.*gone\.md/],
+  ['a folder with two index pages', { 'pages/docs/index.md': '# a', 'pages/docs/index.html': '<h1>b</h1>' }, /pages\/docs\/index\.md/],
+  ['a page and a folder with one name', { 'pages/docs.md': '# a', 'pages/docs/b.md': '# b' }, /docs\.html/],
   ['two posts with one name', { 'pages/posts/2026-01-01-a.md': '# x', 'pages/posts/2026-01-02-a.md': '# y' }, /posts\/a\.html/],
   ['a page named like a site file', { 'toybox.html': 'x', 'pages/toybox.md': '# x' }, /toybox\.html/],
   ['a home page without the marker', { 'index.html': '<body></body>' }, /index\.html/]
