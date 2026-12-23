@@ -2,7 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
+<noscript><style>canvas.face { display: none; }</style></noscript>
 <script src="/mode.js"></script>
 
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=47rbYXp8Mq">
@@ -69,10 +70,10 @@
 
 			<section class="face" data-side="back">
 				<div>
-					<!-- placeholder: assets/me.png is the frog avatar; swap in a photo of your face -->
-					<canvas class="photo" data-src="assets/me.png" width="500" height="661" role="img" aria-label="vuk's face"></canvas>
-					<!-- placeholder bio -->
-					<p>bio goes here: two or three short lines, lowercase, first person.</p>
+					<h2>about</h2>
+					<canvas class="face" width="300" height="300" role="img" aria-label="portrait of vuk" data-sprite="/assets/squish/squish.webp" data-frames="40" data-duration="700"></canvas>
+					<noscript><img src="/assets/squish/still.webp" width="300" height="300" alt="portrait of vuk"></noscript>
+					<p>i'm a netrunner with experience in various computer-related fields.</p>
 					<p><a href="#contact">contact</a> <a href="#">back</a></p>
 				</div>
 			</section>
@@ -124,91 +125,13 @@
 		light();
 		addEventListener('hashchange', () => requestAnimationFrame(light));
 
-		// About face: the photo scrunches toward the pointer with seam carving (content-aware scaling).
-		// All seams are carved once in idle time; after that any width is a lookup.
-		const photo = document.querySelector('.photo');
-		const ctx = photo.getContext('2d');
-		const img = new Image();
-		let w, h, gray, alpha, rank, shown = 0, target = 0, raf = 0;
-
-		img.src = photo.dataset.src;
-		img.decode().then(() => (window.requestIdleCallback || setTimeout)(carve));
-
-		function carve() {
-			// ponytail: carves on the main thread, a few tens of ms at this size; precompute offline if the photo grows
-			h = photo.offsetHeight; // layout size; getBoundingClientRect would give the 3D-projected size
-			w = Math.round(h * img.naturalWidth / img.naturalHeight);
-			photo.width = w;
-			photo.height = h;
-			ctx.drawImage(img, 0, 0, w, h);
-			const px = ctx.getImageData(0, 0, w, h).data;
-			gray = new Uint8ClampedArray(w * h);
-			alpha = new Uint8ClampedArray(w * h);
-			const lum = new Float32Array(w * h); // brightness over white, so transparent areas count as flat background
-			for (let i = 0; i < w * h; i++) {
-				gray[i] = 0.3 * px[i * 4] + 0.59 * px[i * 4 + 1] + 0.11 * px[i * 4 + 2];
-				alpha[i] = px[i * 4 + 3];
-				lum[i] = (gray[i] * alpha[i] + 255 * (255 - alpha[i])) / 255;
-			}
-
-			// rank[i] = which seam removed pixel i; pixels never removed keep the max value
-			rank = new Uint16Array(w * h).fill(65535);
-			const rows = Array.from({ length: h }, (_, y) => Int32Array.from({ length: w }, (_, x) => y * w + x));
-			const cost = new Float32Array(w * h);
-			for (let s = 0, cw = w; s < w >> 1; s++, cw--) {
-				for (let y = 0; y < h; y++) {
-					const row = rows[y], up = rows[y - 1], down = rows[y + 1];
-					for (let x = 0; x < cw; x++) {
-						const e = Math.abs(lum[row[Math.min(x + 1, cw - 1)]] - lum[row[Math.max(x - 1, 0)]]) +
-							Math.abs(lum[(down || row)[x]] - lum[(up || row)[x]]);
-						cost[y * w + x] = y === 0 ? e : e + Math.min(
-							cost[(y - 1) * w + Math.max(x - 1, 0)], cost[(y - 1) * w + x], cost[(y - 1) * w + Math.min(x + 1, cw - 1)]);
-					}
-				}
-				let x = 0;
-				for (let i = 1; i < cw; i++) if (cost[(h - 1) * w + i] < cost[(h - 1) * w + x]) x = i;
-				for (let y = h - 1; y >= 0; y--) {
-					rank[rows[y][x]] = s;
-					rows[y].copyWithin(x, x + 1, cw);
-					if (y > 0) {
-						let best = x;
-						if (x > 0 && cost[(y - 1) * w + x - 1] < cost[(y - 1) * w + best]) best = x - 1;
-						if (x < cw - 1 && cost[(y - 1) * w + x + 1] < cost[(y - 1) * w + best]) best = x + 1;
-						x = best;
-					}
-				}
-			}
-			draw(0);
+		// the portrait's sprite is 500 kB, so it loads only once the about face is opened
+		function portrait() {
+			if (location.hash === '#about') import('/assets/squish/squish.js');
 		}
 
-		function draw(k) {
-			const out = ctx.createImageData(w - k, h);
-			for (let i = 0, o = 0; i < w * h; i++) {
-				if (rank[i] < k) continue;
-				out.data[o] = out.data[o + 1] = out.data[o + 2] = gray[i];
-				out.data[o + 3] = alpha[i];
-				o += 4;
-			}
-			ctx.clearRect(0, 0, w, h);
-			ctx.putImageData(out, k >> 1, 0);
-		}
-
-		function step() {
-			shown += (target - shown) * 0.25;
-			if (Math.abs(target - shown) < 0.5) shown = target;
-			draw(Math.round(shown));
-			raf = shown === target ? 0 : requestAnimationFrame(step);
-		}
-
-		function aim(t) {
-			if (!rank) return;
-			target = t;
-			if (!raf) raf = requestAnimationFrame(step);
-		}
-
-		// most scrunch with the pointer at the middle of the face, none at the edges; works for touch drags too
-		photo.addEventListener('pointermove', e => aim((1 - Math.abs(2 * e.offsetX / photo.offsetWidth - 1)) * (w >> 1)));
-		photo.addEventListener('pointerleave', () => aim(0));
+		portrait();
+		addEventListener('hashchange', portrait);
 	</script>
 </body>
 

@@ -154,7 +154,7 @@ p {
     }
 }
 
-.face {
+.cube > .face {
     position: absolute;
     inset: 0;
     display: flex;
@@ -214,11 +214,10 @@ p {
     transition-delay: var(--turn);
 }
 
-.photo {
-    display: block;
-    height: calc(var(--s) * 0.55);
-    margin: 0 auto 0.6em;
-    touch-action: none;
+[data-side="back"] canvas,
+[data-side="back"] img {
+    width: calc(var(--s) * 0.5);
+    height: auto;
     /* printed on the cube, so it darkens with the face it sits on */
     filter: brightness(calc(var(--ambient) + (1 - var(--ambient)) * var(--d, 1)));
 }
