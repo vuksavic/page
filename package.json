@@ -2,6 +2,9 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
+    "start": "python3 -m http.server 8123 --bind 127.0.0.1 -d dist",
+    "serve": "npm run build && npm start --",
+    "dev": "node scripts/dev.mjs",
     "test": "node --test scripts/*.test.mjs"
   },
   "devDependencies": {
