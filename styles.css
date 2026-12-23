@@ -31,16 +31,10 @@ a::after {
 
 a::before {
   content: "[";
-  
 }
 
 a::after {
   content: "]";
-  
-}
-
-a:hover {
-  color: inherit;
 }
 
 a:is(:hover, :focus-visible)::before,
@@ -83,15 +77,8 @@ p {
     transition: opacity 0.3s;
 }
 
-.mode-toggle span.default {
-    opacity: 1;
-}
-
+.mode-toggle .hover,
 .mode-toggle:is(:hover, :focus-visible) .default {
-    opacity: 0;
-}
-
-.mode-toggle span.hover {
     opacity: 0;
 }
 
@@ -249,10 +236,9 @@ p {
 
 #toys {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    grid-template-rows: masonry;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
     gap: 16px;
-    padding: 40px;
+    padding: clamp(20px, 4vw, 40px);
     width: 100%;
     box-sizing: border-box;
     max-width: 1200px;
@@ -284,45 +270,4 @@ p {
 
 .toy-large {
     height: 500px;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    #toys {
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 12px;
-        padding: 30px;
-    }
-
-    .toy-small {
-        height: 220px;
-    }
-
-    .toy-medium {
-        height: 350px;
-    }
-
-    .toy-large {
-        height: 450px;
-    }
-}
-
-@media (max-width: 480px) {
-    #toys {
-        grid-template-columns: 1fr;
-        gap: 12px;
-        padding: 20px;
-    }
-
-    .toy-small {
-        height: 200px;
-    }
-
-    .toy-medium {
-        height: 300px;
-    }
-
-    .toy-large {
-        height: 400px;
-    }
 }
