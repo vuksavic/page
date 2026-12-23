@@ -139,7 +139,7 @@ ${sidebar(home, page)}
 ${resolveLinks(page).trim()}
 </article>
 <footer>
-<a href="mailto:vuk@posteo.net">vuk at posteo dot net</a>
+<a href="https://werc.cat-v.org/">inspired by werc</a>
 </footer>
 </div>`
 }
