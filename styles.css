@@ -155,7 +155,7 @@ a.mode-toggle::after {
 }
 
 #unfold:target ~ .flat {
-    display: flex;
+    display: grid;
 }
 
 /* the page would scroll down to the target's place in the centred body */

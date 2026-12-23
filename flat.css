@@ -3,15 +3,16 @@
 :root { color-scheme: light; }
 .dark { color-scheme: dark; }
 
-.flat { display: flex; flex-wrap: wrap; align-content: flex-start; position: absolute; top: 0; left: 0; width: 100%; min-height: 100%; box-sizing: border-box; padding: 8px; font-family: sans, sans-serif; color: CanvasText; background: Canvas; }
+/* the middle row takes the spare height, so the sidebar stretches and the footer stays at the bottom */
+.flat { display: grid; grid-template: auto 1fr auto / auto minmax(0, 60%) 1fr; position: absolute; top: 0; left: 0; width: 100%; min-height: 100%; box-sizing: border-box; padding: 8px; font-family: sans, sans-serif; color: CanvasText; background: Canvas; }
 
 /* undo the cube's text styles */
 .flat a, .flat h1, .flat h2, .flat p { all: revert; }
 .flat a::before, .flat a::after { content: none; }
 
-.flat > header { flex-basis: 100%; flex-shrink: 0; }
-.flat > article { flex-basis: 60%; min-width: 0; padding-left: 1em; box-sizing: border-box; overflow-wrap: break-word; }
-.flat > footer { flex-basis: 100%; flex-shrink: 0; margin-top: 1em; }
+.flat > header { grid-column: 1 / -1; }
+.flat > article { min-width: 0; padding-left: 1em; box-sizing: border-box; overflow-wrap: break-word; }
+.flat > footer { grid-column: 1 / -1; margin-top: 1em; }
 .flat > header nav { display: flex; flex-wrap: wrap; justify-content: space-between; }
 .flat nav a, .flat > header a { text-decoration: none; color: inherit; }
 .flat > header h1 span { margin-left: 1em; font-size: 50%; font-style: italic; }
@@ -27,7 +28,8 @@
 
 @media (max-width: 40em) {
     .flat > header h1 span { display: block; margin-left: 0; }
-    .flat > nav, .flat > article { flex-basis: 100%; padding: 0; }
+    .flat { grid-template: auto auto 1fr auto / minmax(0, 1fr); }
+    .flat > nav, .flat > article { padding: 0; }
     .flat > nav a { display: block; padding: 0.7em 0; }
     .flat > header nav a { display: inline-block; padding: 0.7em 0; }
 }
