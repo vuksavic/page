@@ -148,6 +148,10 @@ a.mode-toggle::after {
     --fx: -90deg;
 }
 
+#about:target ~ .scene .cube {
+    --fy: 180deg;
+}
+
 /* unfolding swaps the cube for the plain site (flat.css) */
 .flat,
 #unfold:target ~ .scene {
@@ -171,7 +175,7 @@ a.mode-toggle::after {
     }
 }
 
-.face {
+.cube > .face {
     position: absolute;
     inset: 0;
     display: flex;
@@ -220,7 +224,8 @@ a.mode-toggle::after {
 [data-side="front"] > div,
 #elsewhere:target ~ .scene [data-side="right"] > div,
 #toybox:target ~ .scene [data-side="left"] > div,
-#contact:target ~ .scene [data-side="top"] > div {
+#contact:target ~ .scene [data-side="top"] > div,
+#about:target ~ .scene [data-side="back"] > div {
     visibility: visible;
     transition-delay: 0s;
 }
@@ -233,6 +238,14 @@ a.mode-toggle::after {
 #cube:target ~ .scene [data-side="front"] > div {
     visibility: visible;
     transition-delay: 0s;
+}
+
+[data-side="back"] canvas,
+[data-side="back"] img {
+    width: calc(var(--s) * 0.5);
+    height: auto;
+    /* printed on the cube, so it darkens with the face it sits on */
+    filter: brightness(calc(var(--ambient) + (1 - var(--ambient)) * var(--d, 1)));
 }
 
 @media (prefers-reduced-motion: reduce) {

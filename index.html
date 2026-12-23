@@ -3,11 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="flat.css?v=1">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 <!-- without javascript the plain site is the home page; any cube hash still opens the cube -->
 <noscript><style>
 	:root { color-scheme: light dark; }
 	.flat { display: grid; }
+	canvas.face { display: none; }
 	.scene { display: none; }
 	:target:not(#unfold) ~ .flat { display: none; }
 	:target:not(#unfold) ~ .scene { display: grid; }
@@ -26,6 +27,7 @@
 	<span id="elsewhere"></span>
 	<span id="toybox"></span>
 	<span id="contact"></span>
+	<span id="about"></span>
 	<span id="cube"></span>
 	<!-- swaps the cube for the plain site, which the build fills in from pages/ -->
 	<span id="unfold"></span>
@@ -35,7 +37,7 @@
 			<section class="face" data-side="front">
 				<div>
 					<h1>vuk savić's personal website</h1>
-					<p><a href="cv.pdf" target="_blank">resume</a> <a href="#toybox">toybox</a></p>
+					<p><a href="#about">about</a> <a href="cv.pdf" target="_blank">resume</a> <a href="#toybox">toybox</a></p>
 					<p><a href="#elsewhere">elsewhere</a> <a href="#contact">contact</a></p>
 					<p><button type="button" class="mode-toggle" onclick="toggleMode()">
 						<span class="default" aria-hidden="true">[ ]</span>
@@ -82,7 +84,15 @@
 				</div>
 			</section>
 
-			<div class="face" data-side="back"></div>
+			<section class="face" data-side="back">
+				<div>
+					<h2>about</h2>
+					<canvas class="face" width="300" height="300" role="img" aria-label="portrait of vuk" data-sprite="/assets/squish/squish.webp" data-frames="40" data-duration="700"></canvas>
+					<noscript><img src="/assets/squish/still.webp" width="300" height="300" alt="portrait of vuk"></noscript>
+					<p>i'm a netrunner with experience in various computer-related fields.</p>
+					<p><a href="/about-me.html">more</a> <a href="#cube">back</a></p>
+				</div>
+			</section>
 			<div class="face" data-side="bottom"></div>
 		</div>
 	</main>
@@ -132,6 +142,14 @@
 
 		light();
 		addEventListener('hashchange', () => requestAnimationFrame(light));
+
+		// the portrait's sprite is 500 kB, so it loads only once the about face is opened
+		function portrait() {
+			if (location.hash === '#about') import('/assets/squish/squish.js');
+		}
+
+		portrait();
+		addEventListener('hashchange', portrait);
 	</script>
 </body>
 
