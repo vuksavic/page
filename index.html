@@ -2,7 +2,16 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="flat.css?v=1">
+<link rel="stylesheet" href="styles.css?v=6">
+<!-- without javascript the plain site is the home page; any cube hash still opens the cube -->
+<noscript><style>
+	:root { color-scheme: light dark; }
+	.flat { display: flex; }
+	.scene { display: none; }
+	:target:not(#unfold) ~ .flat { display: none; }
+	:target:not(#unfold) ~ .scene { display: grid; }
+</style></noscript>
 <script src="/mode.js"></script>
 
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=47rbYXp8Mq">
@@ -17,6 +26,9 @@
 	<span id="elsewhere"></span>
 	<span id="toybox"></span>
 	<span id="contact"></span>
+	<span id="cube"></span>
+	<!-- swaps the cube for the plain site, which the build fills in from pages/ -->
+	<span id="unfold"></span>
 
 	<main class="scene">
 		<div class="cube">
@@ -29,6 +41,10 @@
 						<span class="default" aria-hidden="true">[ ]</span>
 						<span class="hover">[ dark mode ]</span>
 					</button></p>
+					<p><a class="mode-toggle" href="#unfold">
+						<span class="default" aria-hidden="true">[ ]</span>
+						<span class="hover">[ unfold ]</span>
+					</a></p>
 				</div>
 			</section>
 
@@ -41,7 +57,7 @@
 					<p><a href="https://instagram.com/vucejebote/" target="_blank">instagram</a> <a
 							href="https://open.spotify.com/user/ham2ackis5u93u5gzuqq8cj3q?si=Q_pETEmISDSN4mo90h5fTg/" target="_blank">spotify</a> <a
 							href="https://letterboxd.com/vuksavic/" target="_blank">letterboxd</a></p>
-					<p><a href="#">back</a></p>
+					<p><a href="#cube">back</a></p>
 				</div>
 			</section>
 
@@ -52,7 +68,7 @@
 					<p><a href="/toybox/blackjack/index.html">blackjack</a></p>
 					<p><a href="/toybox/airhockey/index.html">air hockey</a></p>
 					<p><a href="/toybox.html">all toys on one page</a></p>
-					<p><a href="#">back</a></p>
+					<p><a href="#cube">back</a></p>
 				</div>
 			</section>
 
@@ -62,7 +78,7 @@
 					<p><a href="mailto:vuk@posteo.net">vuk at posteo dot net</a></p>
 					<p><a href="https://en.wikipedia.org/wiki/Belgrade" target="_blank">belgrade, serbia</a></p>
 					<p><a href="https://24timezones.com/Belgrade/time" target="_blank"><span id="time"></span></a></p>
-					<p><a href="#">back</a></p>
+					<p><a href="#cube">back</a></p>
 				</div>
 			</section>
 
@@ -70,6 +86,8 @@
 			<div class="face" data-side="bottom"></div>
 		</div>
 	</main>
+
+	<!-- unfold -->
 
 	<script>
 		const formatter = new Intl.DateTimeFormat([], {

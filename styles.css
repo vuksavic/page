@@ -72,6 +72,11 @@ p {
     padding: 0;
 }
 
+a.mode-toggle::before,
+a.mode-toggle::after {
+    content: none;
+}
+
 .mode-toggle span {
     position: absolute;
     transition: opacity 0.3s;
@@ -143,6 +148,22 @@ p {
     --fx: -90deg;
 }
 
+/* unfolding swaps the cube for the plain site (flat.css) */
+.flat,
+#unfold:target ~ .scene {
+    display: none;
+}
+
+#unfold:target ~ .flat {
+    display: flex;
+}
+
+/* the page would scroll down to the target's place in the centred body */
+#unfold {
+    position: absolute;
+    top: 0;
+}
+
 /* the old site's cube spun forever; this one tumbles once and lands */
 @keyframes settle {
     from {
@@ -207,6 +228,11 @@ p {
 :target ~ .scene [data-side="front"] > div {
     visibility: hidden;
     transition-delay: var(--turn);
+}
+
+#cube:target ~ .scene [data-side="front"] > div {
+    visibility: visible;
+    transition-delay: 0s;
 }
 
 @media (prefers-reduced-motion: reduce) {

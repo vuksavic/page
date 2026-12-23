@@ -38,7 +38,7 @@ The mode has no address of its own.
 ## Look
 
 - `flat.css` follows werc's 11-line stylesheet, which is public domain. All rules sit under one `.flat` wrapper, so they cannot touch the cube.
-- `sans-serif` replaces werc's non-standard `sans`.
+- The font is werc's non-standard `sans`, with `sans-serif` as the fallback for systems that don't know it.
 - Colours are the browser's own light and dark defaults, through `color-scheme`.
 - Phones get one column: header, sidebar, article, footer, with taller sidebar links.
 - A skip link appears on keyboard focus.
@@ -46,7 +46,7 @@ The mode has no address of its own.
 
 ## Content
 
-Contact, elsewhere and toybox are filled from what the cube already says. The about page waits for text from Vuk. No placeholder pages ship.
+Contact, elsewhere and toybox are filled from what the cube already says. The CV page has the text of `cv.pdf`, without the phone number, because the repository is public. It has to be updated by hand when the PDF changes. The about page waits for text from Vuk. No placeholder pages ship.
 
 ## Approaches considered
 
