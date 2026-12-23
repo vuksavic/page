@@ -21,7 +21,7 @@
 .flat > nav li ul { padding-left: 0.6em; }
 
 .flat pre { overflow-x: auto; }
-.flat img { max-width: 100%; height: auto; }
+.flat img, .flat canvas { max-width: 100%; height: auto; }
 
 .flat .skip { position: absolute; left: -999em; }
 .flat .skip:focus { left: 8px; background: Canvas; }
