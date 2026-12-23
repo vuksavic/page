@@ -31,7 +31,7 @@ The mode has no address of its own.
 
 - Sources are in `pages/`. `pages/index.md` is the home page.
 - Folders nest to any depth, as in werc. `pages/download/` becomes `/download.html`, with its contents under `/download/`.
-- A folder's page is its `index.md` or `index.html`. Without one, it lists its pages, subfolders and files.
+- A folder's page is the file named like the folder, for example `pages/downloads/downloads.md`, or its `index.md`. `.html` works too. Without one, it lists its pages, subfolders and files.
 - The sidebar shows names, with folders as `name/`, and opens only the folders on the way to the current page.
 - A page named `YYYY-MM-DD-name.md` is listed by date, newest first, and the date stays out of its address. Posts are such pages in `pages/posts/`.
 - Pages link to each other by source file, for example `[cv](../cv.md)`. A link to a missing `.md` file stops the build.

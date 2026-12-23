@@ -23,7 +23,7 @@ const sources = new Map() // path under pages/ -> the page built from it, for li
 const assets = [] // anything in pages/ that is not a page is copied as it is
 
 // Reads a folder of pages/ into a tree. dir starts and ends with a slash.
-// A folder is a page too: its index.md or index.html, or else a listing of what is in it.
+// A folder is a page too: downloads/downloads.md or downloads/index.md (or .html), or else a listing of what is in it.
 function load(dir) {
   const folder = { dir, name: basename(dir), children: [], files: [], path: `${dir.slice(0, -1)}.html` }
   folder.label = escape(folder.name.replace(/[-_]/g, ' ')) + '/'
@@ -45,7 +45,7 @@ function load(dir) {
     const h1 = body.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)
     if (!h1) throw new Error(`pages${file}: needs a title, start it with "# title"`)
     const content = { source: `pages${file}`, title: h1[1].replace(/<[^>]+>/g, '').trim(), body }
-    if (base === 'index') {
+    if (base === 'index' || base === folder.name) {
       if (folder.body) throw new Error(`${folder.source} and ${content.source}: keep only one`)
       sources.set(file, Object.assign(folder, content))
     } else {

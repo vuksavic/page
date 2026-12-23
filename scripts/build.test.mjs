@@ -77,6 +77,21 @@ test('folders nest, and the sidebar opens only the one you are in', t => {
   assert.doesNotMatch(site.read('one.html'), /quick-setup/)
 })
 
+test('a page named like its folder is the folder page', t => {
+  const site = build(t, {
+    'pages/downloads/downloads.md': '# my downloads\n\n[old](old/old.md)',
+    'pages/downloads/tool.md': '# tool\n\n[up](downloads.md)',
+    'pages/downloads/old/old.md': '# old ones'
+  })
+  assert.equal(site.status, 0, site.stderr)
+  const html = site.read('downloads.html')
+  assert.match(html, /<h1>my downloads<\/h1>/)
+  assert.match(html, /href="\/downloads\/old\.html">old</)
+  assert.match(html, /href="\/downloads\/tool\.html">&rsaquo; tool</)
+  assert.match(site.read('downloads/tool.html'), /href="\/downloads\.html">up</)
+  assert.equal(site.has('downloads/downloads.html'), false)
+})
+
 test('a folder without a page of its own lists its pages, folders and files', t => {
   const site = build(t, {
     'pages/download/notes.md': '# release notes',
@@ -129,6 +144,7 @@ for (const [name, files, message] of [
   ['a page without an h1', { 'pages/bad.md': 'no heading' }, /pages\/bad\.md/],
   ['a link to a missing page', { 'pages/docs/a.md': '# a\n\n[x](gone.md)' }, /pages\/docs\/a\.md.*gone\.md/],
   ['a folder with two index pages', { 'pages/docs/index.md': '# a', 'pages/docs/index.html': '<h1>b</h1>' }, /pages\/docs\/index\.md/],
+  ['a folder with both an index and a page named like it', { 'pages/docs/index.md': '# a', 'pages/docs/docs.md': '# b' }, /pages\/docs\/docs\.md/],
   ['a page and a folder with one name', { 'pages/docs.md': '# a', 'pages/docs/b.md': '# b' }, /docs\.html/],
   ['two posts with one name', { 'pages/posts/2026-01-01-a.md': '# x', 'pages/posts/2026-01-02-a.md': '# y' }, /posts\/a\.html/],
   ['a page named like a site file', { 'toybox.html': 'x', 'pages/toybox.md': '# x' }, /toybox\.html/],
